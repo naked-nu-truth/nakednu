@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAKED TRUTH — An Intimate Research</title>
+<style>
+
+:root{
+  --black:#0B0A0D; --ink:#17141A; --milk:#FFF6F1; --pink:#FF2F7E; --pink2:#E8557F;
+  --lightbg:#F6DCE4; --lightbg2:#F2CFDA; --mut-d:#B9A6AE; --mut-l:#6E5B63;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--milk);font-family:"PT Sans",Arial,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+section{position:relative;overflow:hidden}
+.wrap{position:relative;z-index:2;max-width:780px;margin:0 auto;padding:64px 22px 84px}
+.dark{background:var(--black);color:var(--milk)}
+.light{background:linear-gradient(180deg,var(--lightbg) 0%,var(--lightbg2) 100%);color:var(--ink)}
+h1,h2,.serif{font-family:"PT Serif",Georgia,serif}
+.deco{position:absolute;z-index:1;pointer-events:none;line-height:0}
+.art{width:100%;height:auto}
+.wide{width:100%}
+
+/* прогресс */
+#bar{position:fixed;top:0;left:0;height:4px;background:var(--pink);width:0;z-index:60;transition:width .4s}
+#counter{position:fixed;top:14px;right:14px;z-index:60;background:rgba(11,10,13,.85);color:var(--milk);
+  border:1px solid rgba(255,47,126,.55);border-radius:999px;padding:7px 15px;font-size:13.5px;letter-spacing:.06em}
+#counter b{color:var(--pink)}
+.light + #counter{color:#fff}
+
+/* обложка */
+.hero{min-height:100vh;display:flex;align-items:center}
+.hero .wrap{padding-top:96px;padding-bottom:96px;width:100%}
+.kicker{letter-spacing:.42em;font-size:13px;text-transform:uppercase;color:var(--pink);margin-bottom:26px}
+.hero h1{font-size:clamp(56px,12vw,124px);line-height:.92;letter-spacing:-.01em;font-weight:700}
+.hero h1 .accent{color:var(--pink)}
+.hero .sub{margin-top:26px;font-size:19px;color:var(--mut-d);max-width:540px}
+.hero .meta{margin-top:44px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;border:1px solid rgba(255,246,241,.35);border-radius:999px;padding:8px 18px;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--milk)}
+.pill.hot{border-color:var(--pink);color:var(--pink)}
+.scroll-hint{margin-top:64px;font-size:14px;color:var(--mut-d);letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.scroll-hint .line{width:56px;height:1px;background:var(--pink);display:inline-block}
+
+/* разделы */
+.sec-head{margin-bottom:10px}
+.roman{font-family:"PT Serif",Georgia,serif;font-size:clamp(88px,18vw,180px);line-height:.9;color:var(--pink);font-weight:700}
+.dark .roman{color:var(--pink)}
+.sec-title{font-size:clamp(30px,5.6vw,44px);line-height:1.08;margin-top:8px}
+.sec-lead{margin-top:16px;font-size:18px;max-width:600px}
+.dark .sec-lead{color:var(--mut-d)}
+.light .sec-lead{color:var(--mut-l)}
+.qrange{margin-top:22px;font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:var(--pink)}
+.sec-note{margin-top:10px;font-size:15px}
+.dark .sec-note{color:var(--pink2)}
+.light .sec-note{color:#B3456A}
+
+/* вопрос */
+.q{padding:46px 0 10px;border-top:1px solid rgba(128,110,118,.28)}
+.dark .q{border-top-color:rgba(255,246,241,.14)}
+.qnum{font-family:"PT Serif",Georgia,serif;font-size:30px;color:var(--pink);font-weight:700}
+.qtext{font-size:clamp(19px,2.6vw,22px);line-height:1.35;margin-top:10px;font-weight:400}
+.qnote{margin-top:10px;font-size:14.5px;font-style:italic}
+.dark .qnote{color:var(--mut-d)}
+.light .qnote{color:var(--mut-l)}
+.opts{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+.chip{appearance:none;border-radius:999px;padding:11px 18px;font-size:15.5px;line-height:1.3;cursor:pointer;
+  transition:transform .15s,background .2s,color .2s,border-color .2s;border:1.5px solid transparent;font-family:inherit}
+.light .chip{background:rgba(255,255,255,.65);border-color:rgba(23,20,26,.35);color:var(--ink)}
+.light .chip:hover{border-color:var(--pink)}
+.dark .chip{background:rgba(255,246,241,.05);border-color:rgba(255,246,241,.28);color:var(--milk)}
+.dark .chip:hover{border-color:var(--pink)}
+.chip.sel{background:var(--pink)!important;border-color:var(--pink)!important;color:#fff!important}
+.chip:active{transform:scale(.96)}
+.chip:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+
+/* поле своими словами */
+.open{margin-top:24px}
+.open-label{font-size:14.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--pink2);margin-bottom:10px}
+.light .open-label{color:#C42A63}
+textarea{width:100%;resize:vertical;font-family:inherit;font-size:16.5px;line-height:29px;color:inherit;
+  background:repeating-linear-gradient(transparent,transparent 28px,rgba(23,20,26,.22) 28px,rgba(23,20,26,.22) 29px);
+  border:none;border-bottom:1px solid rgba(23,20,26,.35);padding:0 2px;min-height:116px}
+.dark textarea{color:var(--milk);
+  background:repeating-linear-gradient(transparent,transparent 28px,rgba(255,246,241,.18) 28px,rgba(255,246,241,.18) 29px);
+  border-bottom-color:rgba(255,246,241,.4)}
+textarea:focus{outline:none;border-bottom-color:var(--pink)}
+textarea::placeholder{color:rgba(23,20,26,.34)}
+.dark textarea::placeholder{color:rgba(255,246,241,.3)}
+
+/* шкала */
+.scale{margin-top:24px;display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.scale .dot{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"PT Serif",Georgia,serif;font-size:18px;cursor:pointer;border:1.5px solid rgba(23,20,26,.4);
+  background:rgba(255,255,255,.6);color:var(--ink);transition:all .2s}
+.dark .scale .dot{border-color:rgba(255,246,241,.35);background:rgba(255,246,241,.06);color:var(--milk)}
+.scale .dot.sel{background:var(--pink);border-color:var(--pink);color:#fff;transform:scale(1.08)}
+.scale-lbls{width:100%;display:flex;justify-content:space-between;font-size:13.5px}
+.dark .scale-lbls{color:var(--mut-d)}
+.light .scale-lbls{color:var(--mut-l)}
+
+/* о вас */
+.about-grid{display:grid;gap:26px;max-width:520px;margin-top:34px}
+.field label{display:block;font-size:13.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);margin-bottom:10px}
+.field input{width:100%;background:transparent;border:none;border-bottom:1.5px solid rgba(255,246,241,.35);
+  color:var(--milk);font-family:inherit;font-size:19px;padding:8px 2px}
+.field input:focus{outline:none;border-bottom-color:var(--pink)}
+.field input.err{border-bottom-color:#ff6b6b;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.gchips{display:flex;gap:10px;flex-wrap:wrap}
+.rules{margin-top:46px;max-width:560px}
+.rules li{margin:0 0 12px 18px;font-size:16px;color:var(--mut-d)}
+.rules li::marker{color:var(--pink)}
+
+/* финал */
+.final h2{font-size:clamp(36px,7vw,60px);line-height:1.05}
+.final .par{margin-top:24px;font-size:18.5px;max-width:600px;color:var(--mut-d)}
+.quote{margin-top:36px;border-left:3px solid var(--pink);padding-left:20px;font-family:"PT Serif",Georgia,serif;
+  font-size:21px;line-height:1.5;max-width:560px}
+.send-row{margin-top:44px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{border-radius:999px;padding:16px 30px;font-size:16px;letter-spacing:.08em;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn.main{background:var(--pink);color:#fff;border:none}
+.btn.main:hover{background:#ff4a8f;transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--milk);border:1.5px solid rgba(255,246,241,.4)}
+.btn.ghost:hover{border-color:var(--pink);color:var(--pink)}
+.send-note{margin-top:18px;font-size:14px;color:var(--mut-d)}
+.errmsg{color:#ff9db8;font-size:15px;margin-top:14px;display:none}
+
+/* результат */
+#result{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:var(--black);padding:24px}
+#result.show{display:flex}
+.res-card{max-width:620px;text-align:center}
+.res-card h2{font-size:clamp(38px,7vw,58px)}
+.res-card .r1{margin-top:20px;font-size:18px;color:var(--mut-d)}
+.res-card .status{margin-top:14px;font-size:16px}
+.res-card .status.ok{color:#7ddba3}
+.res-card .status.warn{color:var(--pink)}
+.res-actions{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.res-quote{margin-top:34px;font-family:"PT Serif",Georgia,serif;font-size:19px;line-height:1.5;color:var(--mut-d)}
+
+/* появление */
+.fade{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{opacity:1;transform:none;transition:none}}
+@media (max-width:640px){
+  .wrap{padding:48px 18px 70px}
+  .hero h1{font-size:15vw}
+  .qnum{font-size:26px}
+}
+
+</style>
+</head>
+<body>
+<div id="bar"></div><div id="counter"><b>0</b>&thinsp;/&thinsp;34</div>
+<section class="dark hero">
+<div class="wrap">
+<div class="deco" style="right:-120px;top:8%;width:min(340px,58vw);opacity:.9"><svg class="art" viewBox="0 0 220 260" fill="none" aria-hidden="true">
+<path d="M64 36 L172 31" stroke="#FF2F7E" stroke-width="3.6" stroke-linecap="round"/>
+<ellipse cx="114" cy="18" rx="9" ry="12" fill="#FF2F7E"/>
+<path d="M62 40 C55 108 57 176 70 226" stroke="#FF2F7E" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M170 35 C176 98 174 168 161 219" stroke="#FF2F7E" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M104 66 C66 94 44 148 55 196 C63 226 100 238 122 224 C146 209 146 168 122 148 C104 134 84 138 78 156" stroke="#FF2F7E" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M112 66 C152 92 160 142 134 178 C120 197 121 214 136 228" stroke="#FF2F7E" stroke-width="3.6" stroke-linecap="round"/>
+</svg></div>
+<div class="deco" style="left:-80px;bottom:-30px;width:100%;height:140px;opacity:.45"><svg class="art wide" viewBox="0 0 640 130" fill="none" aria-hidden="true" preserveAspectRatio="none">
+<path d="M0 70 C115.19999999999999 10 192.0 130 320.0 66 C435.20000000000005 12 512.0 128 640 58" stroke="#E8557F" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M0 92 C128.0 40 217.60000000000002 140 332.8 92 C448.0 48 537.6 142 640 86" stroke="#E8557F" stroke-width="1.54" stroke-linecap="round" opacity="0.7"/>
+</svg></div>
+<div class="deco" style="right:12%;bottom:14%;width:88px;opacity:.75"><svg class="art kiss" width="88" height="49.28" viewBox="0 0 130 74" aria-hidden="true">
+<path d="M8 34 C28 12 50 15 64 30 C78 15 100 12 120 34 C104 56 82 64 64 64 C46 64 24 56 8 34 Z" fill="#FF2F7E"/>
+<path d="M40 34 L48 40 M58 36 L64 42 M78 36 L86 40" stroke="rgba(20,17,22,.28)" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+<p class="kicker">An Intimate Research · 18+</p>
+<h1>NAKED<br><span class="accent">TRUTH</span></h1>
+<p class="sub">Исследование о нюдсах, эротической фотографии и желании быть увиденным.</p>
+<div class="meta">
+<span class="pill hot">Анкета</span><span class="pill">18+</span><span class="pill">~15 минут</span>
+</div>
+<p class="scroll-hint"><span class="line"></span> Начать</p>
+</div>
+</section>
+<section class="light"><div class="wrap">
+<div class="deco" style="right:-40px;top:60px;width:150px;opacity:.9"><svg class="art" viewBox="0 0 130 74" aria-hidden="true">
+<path d="M8 34 C28 12 50 15 64 30 C78 15 100 12 120 34 C104 56 82 64 64 64 C46 64 24 56 8 34 Z" fill="#FF2F7E"/>
+</svg></div>
+<div class="deco" style="left:0;bottom:20px;width:100%;height:100px;opacity:.35"><svg class="art wide" viewBox="0 0 640 130" fill="none" aria-hidden="true" preserveAspectRatio="none">
+<path d="M0 70 C115.19999999999999 10 192.0 130 320.0 66 C435.20000000000005 12 512.0 128 640 58" stroke="#C42A63" stroke-width="2" stroke-linecap="round"/>
+<path d="M0 92 C128.0 40 217.60000000000002 140 332.8 92 C448.0 48 537.6 142 640 86" stroke="#C42A63" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+</svg></div>
+<div class="sec-head fade"><div class="roman serif" style="font-size:clamp(60px,10vw,110px)">&alpha;</div>
+<h2 class="sec-title serif">Зачем эта анкета</h2></div>
+<p class="intro-p fade">Это авторское исследование посвящено нюдсам, эротической фотографии и отношению людей к интимной самопрезентации. Нам интересно понять, что стоит за желанием отправлять или получать такие фотографии, какие эмоции сопровождают этот опыт и какие границы важны участникам.</p><p class="intro-p fade">Участие добровольное. Можно пропустить любой вопрос или завершить заполнение в любой момент. Прикладывать, отправлять или показывать интимные фотографии не нужно — только слова.</p><p class="intro-p fade">Анкета не анонимная: вы указываете имя, возраст и пол. Ответы видит только исследователь. Имя нужно не для отчёта: после исследования каждому участнику мы отправим небольшой подарок в благодарность за откровенность. В публичных материалах — только обобщённые данные, без имён и узнаваемых деталей.</p><p class="intro-p fade">Важно: отвечайте только о собственном опыте и только в той мере, в какой вам комфортно. Вопросы о согласии и давлении не предполагают осуждения.</p>
+</div></section>
+<section class="dark"><div class="wrap">
+<div class="deco" style="right:-60px;top:80px;width:210px;opacity:.6"><svg class="art" viewBox="0 0 260 250" fill="none" aria-hidden="true">
+<path d="M24 232 C48 118 128 52 212 96 C252 118 252 178 214 206" stroke="#E8557F" stroke-width="3" stroke-linecap="round"/>
+<path d="M44 228 C68 128 138 74 204 112 C236 132 236 174 208 196" stroke="#E8557F" stroke-width="2.0999999999999996" stroke-linecap="round"/>
+<path d="M212 96 C224 88 236 86 246 92" stroke="#E8557F" stroke-width="3" stroke-linecap="round"/>
+</svg></div>
+<div class="sec-head fade"><div class="roman serif" style="font-size:clamp(60px,10vw,110px)">&beta;</div><h2 class="sec-title serif">О вас</h2><p class="sec-lead">Анкета не анонимная: нам нужно имя, возраст и пол. Ответы видит только исследователь, а в публичных материалах — только обобщённые данные.</p></div><div class="about-grid fade"><div class="field"><label for="fName">Имя</label><input id="fName" type="text" autocomplete="name" placeholder="Как к вам обращаться"></div><div class="field"><label for="fAge">Возраст</label><input id="fAge" type="number" min="18" max="99" placeholder="Введите цифрами"></div><div class="field"><label>Пол</label><div class="gchips" id="gender"><button type="button" class="chip">Женский</button><button type="button" class="chip">Мужской</button></div></div></div><ul class="rules fade"><li>Если не указано иное, можно выбрать несколько вариантов.</li><li>В вопросе со шкалой отметьте одно значение.</li><li>Поле «Своими словами» — по желанию: пишите столько, сколько захочется.</li><li>Если вопрос не подходит или вы не хотите отвечать — просто пропустите его.</li></ul></div></section>
+<section class="light" id="secI"><div class="wrap">
+<div class="deco" style="right:-70px;top:30px;width:230px;opacity:.5"><svg class="art" viewBox="0 0 260 250" fill="none" aria-hidden="true">
+<path d="M24 232 C48 118 128 52 212 96 C252 118 252 178 214 206" stroke="#E8557F" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M44 228 C68 128 138 74 204 112 C236 132 236 174 208 196" stroke="#E8557F" stroke-width="2.2399999999999998" stroke-linecap="round"/>
+<path d="M212 96 C224 88 236 86 246 92" stroke="#E8557F" stroke-width="3.2" stroke-linecap="round"/>
+</svg></div>
+<div class="sec-head fade">
+<div class="roman">I</div>
+<h2 class="sec-title serif">ВАШЕ ОТНОШЕНИЕ К ТЕМЕ</h2>
+<p class="sec-lead">Начнём с общего восприятия, без необходимости делиться личными подробностями.</p>
+<div class="qrange">В О П Р О С Ы  0 1 – 0 5</div>
+</div>
+<div class="q fade" id="q01">
+<div class="qnum serif">01</div>
+<p class="qtext">Как вы в целом относитесь к нюдсам?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Положительно</button>
+<button type="button" class="chip" data-j="1">Скорее положительно</button>
+<button type="button" class="chip" data-j="2">Нейтрально</button>
+<button type="button" class="chip" data-j="3">Скорее отрицательно</button>
+<button type="button" class="chip" data-j="4">Отрицательно</button>
+<button type="button" class="chip" data-j="5">Пока не сформировал(а) мнение</button>
+</div>
+</div>
+<div class="q fade" id="q02">
+<div class="qnum serif">02</div>
+<p class="qtext">Что для вас прежде всего означает нюдс?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Способ сексуального флирта</button>
+<button type="button" class="chip" data-j="1">Проявление доверия и близости</button>
+<button type="button" class="chip" data-j="2">Способ самовыражения</button>
+<button type="button" class="chip" data-j="3">Возможность почувствовать себя привлекательным(-ой)</button>
+<button type="button" class="chip" data-j="4">Элемент сексуальной игры</button>
+<button type="button" class="chip" data-j="5">Фотография обнажённого тела</button>
+<button type="button" class="chip" data-j="6">Другое</button>
+</div>
+<div class="open"><div class="open-label">Допишите своё — если формула у вас своя:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q03">
+<div class="qnum serif">03</div>
+<p class="qtext">Что для вас эротическая фотография?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Изображение обнажённого тела</button>
+<button type="button" class="chip" data-j="1">Фотография, вызывающая сексуальное возбуждение</button>
+<button type="button" class="chip" data-j="2">Эстетическое изображение тела без обязательной сексуальной цели</button>
+<button type="button" class="chip" data-j="3">Способ передать чувственность и настроение</button>
+<button type="button" class="chip" data-j="4">Форма самовыражения</button>
+<button type="button" class="chip" data-j="5">Всё перечисленное</button>
+<button type="button" class="chip" data-j="6">Другое</button>
+</div>
+</div>
+<div class="q fade" id="q04">
+<div class="qnum serif">04</div>
+<p class="qtext">Как вы относитесь к получению интимных фотографий?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Мне это нравится</button>
+<button type="button" class="chip" data-j="1">Скорее нравится</button>
+<button type="button" class="chip" data-j="2">Нейтрально</button>
+<button type="button" class="chip" data-j="3">Скорее не нравится</button>
+<button type="button" class="chip" data-j="4">Не нравится</button>
+<button type="button" class="chip" data-j="5">Зависит от отправителя и ситуации</button>
+</div>
+<div class="open"><div class="open-label">Почему — что для вас решает в этом разница:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q05">
+<div class="qnum serif">05</div>
+<p class="qtext">Что делает интимную фотографию привлекательной для вас?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Эстетика и композиция</button>
+<button type="button" class="chip" data-j="1">Естественность</button>
+<button type="button" class="chip" data-j="2">Уверенность человека в себе</button>
+<button type="button" class="chip" data-j="3">Интрига и недосказанность</button>
+<button type="button" class="chip" data-j="4">Откровенность</button>
+<button type="button" class="chip" data-j="5">Эмоциональная близость с отправителем</button>
+<button type="button" class="chip" data-j="6">Индивидуальность человека</button>
+<button type="button" class="chip" data-j="7">Другое</button>
+</div>
+</div>
+</div></section>
+<section class="dark" id="secII"><div class="wrap">
+<div class="deco" style="right:-40px;top:60px;width:190px;opacity:.75"><svg class="art" viewBox="0 0 220 260" fill="none" aria-hidden="true">
+<path d="M64 36 L172 31" stroke="#FF2F7E" stroke-width="3.4" stroke-linecap="round"/>
+<ellipse cx="114" cy="18" rx="9" ry="12" fill="#FF2F7E"/>
+<path d="M62 40 C55 108 57 176 70 226" stroke="#FF2F7E" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M170 35 C176 98 174 168 161 219" stroke="#FF2F7E" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M104 66 C66 94 44 148 55 196 C63 226 100 238 122 224 C146 209 146 168 122 148 C104 134 84 138 78 156" stroke="#FF2F7E" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M112 66 C152 92 160 142 134 178 C120 197 121 214 136 228" stroke="#FF2F7E" stroke-width="3.4" stroke-linecap="round"/>
+</svg></div>
+<div class="sec-head fade">
+<div class="roman">II</div>
+<h2 class="sec-title serif">ВАШ ОПЫТ</h2>
+<p class="sec-lead">Отвечайте так, как было именно у вас. Можно выбрать один вариант.</p>
+<div class="qrange">В О П Р О С Ы  0 6 – 0 9</div>
+</div>
+<div class="q fade" id="q06">
+<div class="qnum serif">06</div>
+<p class="qtext">Отправляли ли вы когда-нибудь собственные нюдсы?</p>
+<div class="opts" data-type="single">
+<button type="button" class="chip" data-j="0">Да, неоднократно</button>
+<button type="button" class="chip" data-j="1">Да, один или несколько раз</button>
+<button type="button" class="chip" data-j="2">Нет, но хотелось бы попробовать</button>
+<button type="button" class="chip" data-j="3">Нет, и не хотелось</button>
+<button type="button" class="chip" data-j="4">Затрудняюсь ответить</button>
+</div>
+<div class="open"><div class="open-label">Если хотите, расскажите чуть подробнее — как это было:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q07">
+<div class="qnum serif">07</div>
+<p class="qtext">Получали ли вы когда-нибудь интимные фотографии от другого человека?</p>
+<div class="opts" data-type="single">
+<button type="button" class="chip" data-j="0">Да, от партнёра</button>
+<button type="button" class="chip" data-j="1">Да, от человека, с которым был флирт</button>
+<button type="button" class="chip" data-j="2">Да, от человека, с которым не было романтических отношений</button>
+<button type="button" class="chip" data-j="3">Да, от разных людей / в разных контекстах</button>
+<button type="button" class="chip" data-j="4">Нет</button>
+</div>
+<div class="open"><div class="open-label">Можете дописать, как вы к этому привыкли:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q08">
+<div class="qnum serif">08</div>
+<p class="qtext">Если вы отправляли нюдсы, в каком контексте это происходило?</p>
+<p class="qnote">Можно выбрать несколько вариантов. Если никогда не отправляли, пропустите вопрос.</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">В постоянных отношениях</button>
+<button type="button" class="chip" data-j="1">В начале романтического знакомства</button>
+<button type="button" class="chip" data-j="2">Во время взаимного флирта</button>
+<button type="button" class="chip" data-j="3">В рамках сексуальной переписки</button>
+<button type="button" class="chip" data-j="4">По собственной инициативе</button>
+<button type="button" class="chip" data-j="5">По просьбе другого человека</button>
+<button type="button" class="chip" data-j="6">В другом контексте</button>
+</div>
+</div>
+<div class="q fade" id="q09">
+<div class="qnum serif">09</div>
+<p class="qtext">Что побуждало вас отправить фотографию?</p>
+<p class="qnote">Можно выбрать несколько вариантов. Если не отправляли, пропустите вопрос.</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Хотелось возбудить другого человека</button>
+<button type="button" class="chip" data-j="1">Хотелось получить комплимент</button>
+<button type="button" class="chip" data-j="2">Хотелось почувствовать себя желанным(-ой)</button>
+<button type="button" class="chip" data-j="3">Хотелось пофлиртовать</button>
+<button type="button" class="chip" data-j="4">Нравился сам процесс фотографирования</button>
+<button type="button" class="chip" data-j="5">Хотелось разнообразить интимную жизнь</button>
+<button type="button" class="chip" data-j="6">Это было проявлением доверия</button>
+<button type="button" class="chip" data-j="7">Было интересно попробовать</button>
+<button type="button" class="chip" data-j="8">Другое</button>
+</div>
+<div class="open"><div class="open-label">А что было самым главным мотивом?</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+</div></section>
+<section class="light" id="secIII"><div class="wrap">
+<div class="deco" style="right:-30px;top:40px;width:120px;opacity:.85"><svg class="art kiss" width="60" height="33.6" viewBox="0 0 130 74" aria-hidden="true">
+<path d="M8 34 C28 12 50 15 64 30 C78 15 100 12 120 34 C104 56 82 64 64 64 C46 64 24 56 8 34 Z" fill="#FF2F7E"/>
+<path d="M40 34 L48 40 M58 36 L64 42 M78 36 L86 40" stroke="rgba(20,17,22,.28)" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+<div class="deco" style="right:120px;top:150px;width:76px;opacity:.55"><svg class="art kiss" width="40" height="22.400000000000002" viewBox="0 0 130 74" aria-hidden="true">
+<path d="M8 34 C28 12 50 15 64 30 C78 15 100 12 120 34 C104 56 82 64 64 64 C46 64 24 56 8 34 Z" fill="#E8557F"/>
+<path d="M40 34 L48 40 M58 36 L64 42 M78 36 L86 40" stroke="rgba(20,17,22,.28)" stroke-width="2" stroke-linecap="round"/>
+</svg></div>
+<div class="sec-head fade">
+<div class="roman">III</div>
+<h2 class="sec-title serif">ЭМОЦИИ, ОЖИДАНИЯ И РЕАКЦИЯ</h2>
+<p class="sec-lead">Этот блок помогает понять, что человек переживает до и после отправки.</p>
+<div class="qrange">В О П Р О С Ы  1 0 – 1 4</div>
+</div>
+<div class="q fade" id="q10">
+<div class="qnum serif">10</div>
+<p class="qtext">Какие эмоции вы испытывали перед отправкой?</p>
+<p class="qnote">Если никогда не отправляли, пропустите вопрос.</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Возбуждение</button>
+<button type="button" class="chip" data-j="1">Азарт и предвкушение</button>
+<button type="button" class="chip" data-j="2">Стеснение</button>
+<button type="button" class="chip" data-j="3">Тревогу</button>
+<button type="button" class="chip" data-j="4">Неуверенность в своей внешности</button>
+<button type="button" class="chip" data-j="5">Удовольствие от собственной смелости</button>
+<button type="button" class="chip" data-j="6">Практически ничего особенного</button>
+<button type="button" class="chip" data-j="7">Другое</button>
+</div>
+<div class="open"><div class="open-label">Какое чувство было сильнее всего — своими словами:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q11">
+<div class="qnum serif">11</div>
+<p class="qtext">Насколько комфортно вы чувствовали себя, отправляя такие фотографии?</p>
+<p class="qnote">Если не отправляли, пропустите вопрос.</p>
+<div class="scale" role="radiogroup" aria-label="Шкала от 1 до 10">
+<button type="button" class="dot" data-v="1">1</button><button type="button" class="dot" data-v="2">2</button><button type="button" class="dot" data-v="3">3</button><button type="button" class="dot" data-v="4">4</button><button type="button" class="dot" data-v="5">5</button><button type="button" class="dot" data-v="6">6</button><button type="button" class="dot" data-v="7">7</button><button type="button" class="dot" data-v="8">8</button><button type="button" class="dot" data-v="9">9</button><button type="button" class="dot" data-v="10">10</button>
+<div class="scale-lbls"><span>1 — совершенно некомфортно</span><span>10 — абсолютно комфортно</span></div>
+</div>
+</div>
+<div class="q fade" id="q12">
+<div class="qnum serif">12</div>
+<p class="qtext">Какой была реакция получателя?</p>
+<p class="qnote">Если никогда не отправляли, пропустите вопрос.</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Восхищение и комплименты</button>
+<button type="button" class="chip" data-j="1">Ответные интимные фотографии</button>
+<button type="button" class="chip" data-j="2">Сексуальный флирт</button>
+<button type="button" class="chip" data-j="3">Открытое проявление возбуждения</button>
+<button type="button" class="chip" data-j="4">Спокойная положительная реакция</button>
+<button type="button" class="chip" data-j="5">Реакция оказалась слабее ожиданий</button>
+<button type="button" class="chip" data-j="6">Негативная реакция</button>
+<button type="button" class="chip" data-j="7">Не хочу отвечать</button>
+</div>
+<div class="open"><div class="open-label">Как вы сами отреагировали на это?</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q13">
+<div class="qnum serif">13</div>
+<p class="qtext">Какую реакцию вы хотели бы получить?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Искреннее восхищение внешностью</button>
+<button type="button" class="chip" data-j="1">Комплименты и внимание к деталям</button>
+<button type="button" class="chip" data-j="2">Открытое проявление возбуждения</button>
+<button type="button" class="chip" data-j="3">Ответную фотографию</button>
+<button type="button" class="chip" data-j="4">Продолжение флирта</button>
+<button type="button" class="chip" data-j="5">Нежность и эмоциональную близость</button>
+<button type="button" class="chip" data-j="6">Игру и провокацию</button>
+<button type="button" class="chip" data-j="7">Мне не нужна определённая реакция</button>
+</div>
+<div class="open"><div class="open-label">Опишите свой идеальный отклик одной фразой:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q14">
+<div class="qnum serif">14</div>
+<p class="qtext">Случалось ли вам после отправки пожалеть о своём решении?</p>
+<p class="qnote">Если никогда не отправляли, пропустите вопрос.</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Да, неоднократно</button>
+<button type="button" class="chip" data-j="1">Да, один раз</button>
+<button type="button" class="chip" data-j="2">Нет</button>
+<button type="button" class="chip" data-j="3">Иногда испытываю сомнения, но не жалею</button>
+<button type="button" class="chip" data-j="4">Не хочу отвечать</button>
+</div>
+<div class="open"><div class="open-label">Если жалели — что именно заставило пожалеть?</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+</div></section>
+<section class="dark" id="secIV"><div class="wrap">
+<div class="deco" style="left:0;bottom:40px;width:100%;height:110px;opacity:.5"><svg class="art wide" viewBox="0 0 640 130" fill="none" aria-hidden="true" preserveAspectRatio="none">
+<path d="M0 70 C115.19999999999999 10 192.0 130 320.0 66 C435.20000000000005 12 512.0 128 640 58" stroke="#E8557F" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M0 92 C128.0 40 217.60000000000002 140 332.8 92 C448.0 48 537.6 142 640 86" stroke="#E8557F" stroke-width="1.68" stroke-linecap="round" opacity="0.7"/>
+</svg></div>
+<div class="sec-head fade">
+<div class="roman">IV</div>
+<h2 class="sec-title serif">ЕСЛИ ВЫ НИКОГДА НЕ ОТПРАВЛЯЛИ НЮДСЫ</h2>
+<p class="sec-lead">Этот блок для тех, кто ответил «нет» на вопрос 6. Если вы отправляли фотографии, переходите к следующему разделу.</p>
+<div class="qrange">В О П Р О С Ы  1 5 – 1 8</div>
+<div class="sec-note" id="iv-note"></div>
+</div>
+<div class="q fade" id="q15">
+<div class="qnum serif">15</div>
+<p class="qtext">Почему вы никогда не отправляли интимные фотографии?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Не испытываю такого желания</button>
+<button type="button" class="chip" data-j="1">Не считаю это привлекательным форматом флирта</button>
+<button type="button" class="chip" data-j="2">Не было подходящего человека или ситуации</button>
+<button type="button" class="chip" data-j="3">Не доверяю цифровому пространству</button>
+<button type="button" class="chip" data-j="4">Боюсь утечки фотографий</button>
+<button type="button" class="chip" data-j="5">Стесняюсь своего тела</button>
+<button type="button" class="chip" data-j="6">Боюсь осуждения</button>
+<button type="button" class="chip" data-j="7">Считаю это слишком личным</button>
+<button type="button" class="chip" data-j="8">Другое</button>
+</div>
+<div class="open"><div class="open-label">Может, причина у вас своя, не из списка? Допишите:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q16">
+<div class="qnum serif">16</div>
+<p class="qtext">Что могло бы повлиять на ваше решение попробовать?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Стабильные доверительные отношения</button>
+<button type="button" class="chip" data-j="1">Сильное взаимное влечение</button>
+<button type="button" class="chip" data-j="2">Ощущение безопасности</button>
+<button type="button" class="chip" data-j="3">Уверенность в конфиденциальности</button>
+<button type="button" class="chip" data-j="4">Собственное желание и интерес</button>
+<button type="button" class="chip" data-j="5">Ничего, я не хочу этого пробовать</button>
+<button type="button" class="chip" data-j="6">Другое</button>
+</div>
+<div class="open"><div class="open-label">Что из этого оказалось бы решающим?</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q17">
+<div class="qnum serif">17</div>
+<p class="qtext">Какие опасения перед отправкой вам наиболее близки?</p>
+<p class="qnote">Можно выбрать несколько вариантов.</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Фотографию могут сохранить без моего ведома</button>
+<button type="button" class="chip" data-j="1">Её могут показать другим людям</button>
+<button type="button" class="chip" data-j="2">Она может попасть в интернет</button>
+<button type="button" class="chip" data-j="3">Недостаточное доверие к человеку</button>
+<button type="button" class="chip" data-j="4">Человек изменит своё отношение ко мне</button>
+<button type="button" class="chip" data-j="5">Меня сочтут доступным(-ой) или распущенным(-ой)</button>
+<button type="button" class="chip" data-j="6">Я не понравлюсь получателю</button>
+<button type="button" class="chip" data-j="7">Я буду чувствовать себя уязвимым(-ой)</button>
+<button type="button" class="chip" data-j="8">Неподходящий контекст</button>
+<button type="button" class="chip" data-j="9">Опасений нет</button>
+<button type="button" class="chip" data-j="10">Другое</button>
+</div>
+</div>
+<div class="q fade" id="q18">
+<div class="qnum serif">18</div>
+<p class="qtext">В каком контексте вы могли бы представить отправку нюдса, если бы захотели?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">В долгосрочных отношениях</button>
+<button type="button" class="chip" data-j="1">В период влюблённости</button>
+<button type="button" class="chip" data-j="2">Во время взаимного флирта</button>
+<button type="button" class="chip" data-j="3">В сексуальной переписке</button>
+<button type="button" class="chip" data-j="4">Только человеку, которому доверяю</button>
+<button type="button" class="chip" data-j="5">Не представляю такого контекста</button>
+</div>
+</div>
+</div></section>
+<section class="light" id="secV"><div class="wrap">
+<div class="deco" style="right:-46px;bottom:120px;width:190px;opacity:.9;transform:rotate(-14deg)"><svg class="art" viewBox="0 0 130 74" aria-hidden="true">
+<path d="M8 34 C28 12 50 15 64 30 C78 15 100 12 120 34 C104 56 82 64 64 64 C46 64 24 56 8 34 Z" fill="#FF2F7E"/>
+</svg></div>
+<div class="sec-head fade">
+<div class="roman">V</div>
+<h2 class="sec-title serif">ПОЛУЧЕНИЕ И ГРАНИЦЫ</h2>
+<p class="sec-lead">Согласие, ожидания и безопасность — важная часть интимного обмена.</p>
+<div class="qrange">В О П Р О С Ы  1 9 – 2 5</div>
+</div>
+<div class="q fade" id="q19">
+<div class="qnum serif">19</div>
+<p class="qtext">В каком контексте получение такой фотографии для вас наиболее приятно?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">От постоянного партнёра</button>
+<button type="button" class="chip" data-j="1">От человека, с которым зарождаются отношения</button>
+<button type="button" class="chip" data-j="2">Во время взаимного флирта</button>
+<button type="button" class="chip" data-j="3">В рамках сексуальной переписки</button>
+<button type="button" class="chip" data-j="4">В неожиданном, но желанном контексте</button>
+<button type="button" class="chip" data-j="5">Не хотел(а) бы получать такие фотографии</button>
+</div>
+<div class="open"><div class="open-label">Почему именно этот контекст?</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q20">
+<div class="qnum serif">20</div>
+<p class="qtext">Как вы относитесь к получению интимной фотографии без предварительного согласования?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Положительно, если человек мне нравится</button>
+<button type="button" class="chip" data-j="1">Допустимо только в определённом контексте</button>
+<button type="button" class="chip" data-j="2">Нейтрально</button>
+<button type="button" class="chip" data-j="3">Отрицательно</button>
+<button type="button" class="chip" data-j="4">Считаю это нарушением личных границ</button>
+</div>
+<div class="open"><div class="open-label">Где проходит ваша граница — своими словами:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q21">
+<div class="qnum serif">21</div>
+<p class="qtext">Как вы относитесь к тому, что партнёр отправляет или получает нюдсы?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Положительно, если это соответствует договорённостям пары</button>
+<button type="button" class="chip" data-j="1">Допустимо при определённых обстоятельствах</button>
+<button type="button" class="chip" data-j="2">Вызывает ревность и дискомфорт</button>
+<button type="button" class="chip" data-j="3">Считаю это нарушением границ отношений</button>
+<button type="button" class="chip" data-j="4">Зависит от ситуации</button>
+</div>
+<div class="open"><div class="open-label">Можете пояснить:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q22">
+<div class="qnum serif">22</div>
+<p class="qtext">Сталкивались ли вы с тем, что интимное фото пересылали или показывали другим без согласия изображённого человека?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Да, со мной</button>
+<button type="button" class="chip" data-j="1">Да, с кем-то из знакомых</button>
+<button type="button" class="chip" data-j="2">Да, видел(а) подобное в интернете</button>
+<button type="button" class="chip" data-j="3">Нет</button>
+<button type="button" class="chip" data-j="4">Не хочу отвечать</button>
+</div>
+</div>
+<div class="q fade" id="q23">
+<div class="qnum serif">23</div>
+<p class="qtext">Как вы относитесь к сохранению интимной фотографии после её получения?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Допустимо, если отправитель согласен</button>
+<button type="button" class="chip" data-j="1">Нужно отдельно спросить разрешение</button>
+<button type="button" class="chip" data-j="2">Допустимо только в рамках отношений</button>
+<button type="button" class="chip" data-j="3">Считаю, что без согласия сохранять нельзя</button>
+<button type="button" class="chip" data-j="4">Зависит от договорённостей</button>
+</div>
+<div class="open"><div class="open-label">Как вы решаете для себя этот вопрос?</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q24">
+<div class="qnum serif">24</div>
+<p class="qtext">Бывало ли, что вы отправляли интимную фотографию из-за давления, настойчивых просьб или страха разочаровать другого человека?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Да</button>
+<button type="button" class="chip" data-j="1">Нет</button>
+<button type="button" class="chip" data-j="2">Не уверен(а)</button>
+<button type="button" class="chip" data-j="3">Не хочу отвечать</button>
+</div>
+<div class="open"><div class="open-label">Если да — хотите сказать об этом пару слов?</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q25">
+<div class="qnum serif">25</div>
+<p class="qtext">Если человек отказывается отправлять нюдс, как, на ваш взгляд, следует реагировать?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Спокойно принять отказ</button>
+<button type="button" class="chip" data-j="1">Уточнить причину, если человек сам готов обсудить</button>
+<button type="button" class="chip" data-j="2">Попробовать вернуться к теме позже только при взаимном интересе</button>
+<button type="button" class="chip" data-j="3">Считать отказ окончательным и не давить</button>
+<button type="button" class="chip" data-j="4">Другое</button>
+</div>
+<div class="open"><div class="open-label">Можете дописать:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+</div></section>
+<section class="dark" id="secVI"><div class="wrap">
+<div class="deco" style="left:-56px;top:40px;width:200px;opacity:.4;transform:scaleX(-1)"><svg class="art" viewBox="0 0 220 260" fill="none" aria-hidden="true">
+<path d="M64 36 L172 31" stroke="#E8557F" stroke-width="3.0" stroke-linecap="round"/>
+<ellipse cx="114" cy="18" rx="9" ry="12" fill="#E8557F"/>
+<path d="M62 40 C55 108 57 176 70 226" stroke="#E8557F" stroke-width="3.0" stroke-linecap="round"/>
+<path d="M170 35 C176 98 174 168 161 219" stroke="#E8557F" stroke-width="3.0" stroke-linecap="round"/>
+<path d="M104 66 C66 94 44 148 55 196 C63 226 100 238 122 224 C146 209 146 168 122 148 C104 134 84 138 78 156" stroke="#E8557F" stroke-width="3.0" stroke-linecap="round"/>
+<path d="M112 66 C152 92 160 142 134 178 C120 197 121 214 136 228" stroke="#E8557F" stroke-width="3.0" stroke-linecap="round"/>
+</svg></div>
+<div class="sec-head fade">
+<div class="roman">VI</div>
+<h2 class="sec-title serif">ТЕЛО, ЭРОТИКА И САМОВОСПРИЯТИЕ</h2>
+<p class="sec-lead">Здесь нас интересует не только фотография, но и то, как человек воспринимает себя.</p>
+<div class="qrange">В О П Р О С Ы  2 6 – 2 8</div>
+</div>
+<div class="q fade" id="q26">
+<div class="qnum serif">26</div>
+<p class="qtext">Может ли создание эротических фотографий положительно влиять на отношение человека к собственному телу?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Да, помогает почувствовать себя привлекательнее</button>
+<button type="button" class="chip" data-j="1">Да, способствует принятию своего тела</button>
+<button type="button" class="chip" data-j="2">Иногда, в зависимости от обстоятельств</button>
+<button type="button" class="chip" data-j="3">Нет, не вижу такой связи</button>
+<button type="button" class="chip" data-j="4">Затрудняюсь ответить</button>
+</div>
+<div class="open"><div class="open-label">Есть ли у вас личный опыт такого эффекта? Расскажите, если хочется:</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q27">
+<div class="qnum serif">27</div>
+<p class="qtext">Что для вас важнее в интимной фотографии?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Красота тела</button>
+<button type="button" class="chip" data-j="1">Сексуальная привлекательность</button>
+<button type="button" class="chip" data-j="2">Естественность</button>
+<button type="button" class="chip" data-j="3">Эстетика и художественная составляющая</button>
+<button type="button" class="chip" data-j="4">Эмоция и настроение</button>
+<button type="button" class="chip" data-j="5">Личность человека, который изображён</button>
+</div>
+<div class="open"><div class="open-label">А что важнее всего лично для вас — и почему?</div>
+<textarea rows="2" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q28">
+<div class="qnum serif">28</div>
+<p class="qtext">Есть ли разница между желанием увидеть чьё-то обнажённое тело и желанием показать своё?</p>
+<div class="opts" data-type="multi">
+<button type="button" class="chip" data-j="0">Да, для меня это совершенно разные переживания</button>
+<button type="button" class="chip" data-j="1">Скорее да</button>
+<button type="button" class="chip" data-j="2">Скорее нет</button>
+<button type="button" class="chip" data-j="3">Нет, не вижу разницы</button>
+<button type="button" class="chip" data-j="4">Затрудняюсь ответить</button>
+</div>
+<div class="open"><div class="open-label">Опишите эту разницу своими словами, если она для вас есть:</div>
+<textarea rows="3" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+</div></section>
+<section class="light" id="secVII"><div class="wrap">
+<div class="deco" style="right:-60px;top:120px;width:150px;opacity:.5"><svg class="art" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+<path d="M100 100 C120 84 138 100 134 124 C128 156 90 166 66 146 C34 120 44 66 82 52 C132 32 176 76 168 128" stroke="#E8557F" stroke-width="2.2" stroke-linecap="round"/>
+</svg></div>
+<div class="sec-head fade">
+<div class="roman">VII</div>
+<h2 class="sec-title serif">БЕЗ ГОТОВЫХ ОТВЕТОВ</h2>
+<p class="sec-lead">В этой части особенно важно ваше личное мнение. Пишите свободно, столько, сколько захочется.</p>
+<div class="qrange">В О П Р О С Ы  2 9 – 3 3</div>
+</div>
+<div class="q fade" id="q29">
+<div class="qnum serif">29</div>
+<p class="qtext">Что лично для вас значит быть желанным(-ой)?</p>
+<div class="open"><div class="open-label">Ваши слова — письменно, сколько угодно:</div>
+<textarea rows="9" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q30">
+<div class="qnum serif">30</div>
+<p class="qtext">Почему, как вам кажется, человеку иногда хочется показать своё обнажённое тело другому?</p>
+<div class="open"><div class="open-label">Ваши слова — письменно, сколько угодно:</div>
+<textarea rows="9" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q31">
+<div class="qnum serif">31</div>
+<p class="qtext">Что отличает красивую эротическую фотографию от обычного нюдса?</p>
+<div class="open"><div class="open-label">Ваши слова — письменно, сколько угодно:</div>
+<textarea rows="9" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q32">
+<div class="qnum serif">32</div>
+<p class="qtext">Какой опыт или обстоятельства могли бы изменить ваше отношение к нюдсам?</p>
+<div class="open"><div class="open-label">Ваши слова — письменно, сколько угодно:</div>
+<textarea rows="9" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+<div class="q fade" id="q33">
+<div class="qnum serif">33</div>
+<p class="qtext">Есть ли что-то, что вы хотели бы добавить к этой теме, но о чём вас не спросили?</p>
+<div class="open"><div class="open-label">Ваши слова — письменно, сколько угодно:</div>
+<textarea rows="9" placeholder="Можно написать здесь…"></textarea></div>
+</div>
+</div></section>
+<section class="dark final"><div class="wrap">
+<div class="deco" style="right:-100px;top:30%;width:280px;opacity:.8"><svg class="art" viewBox="0 0 220 260" fill="none" aria-hidden="true">
+<path d="M64 36 L172 31" stroke="#FF2F7E" stroke-width="3.2" stroke-linecap="round"/>
+<ellipse cx="114" cy="18" rx="9" ry="12" fill="#FF2F7E"/>
+<path d="M62 40 C55 108 57 176 70 226" stroke="#FF2F7E" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M170 35 C176 98 174 168 161 219" stroke="#FF2F7E" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M104 66 C66 94 44 148 55 196 C63 226 100 238 122 224 C146 209 146 168 122 148 C104 134 84 138 78 156" stroke="#FF2F7E" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M112 66 C152 92 160 142 134 178 C120 197 121 214 136 228" stroke="#FF2F7E" stroke-width="3.2" stroke-linecap="round"/>
+</svg></div>
+<div class="deco" style="left:-30px;bottom:40px;width:100%;height:120px;opacity:.4"><svg class="art wide" viewBox="0 0 640 130" fill="none" aria-hidden="true" preserveAspectRatio="none">
+<path d="M0 70 C115.19999999999999 10 192.0 130 320.0 66 C435.20000000000005 12 512.0 128 640 58" stroke="#E8557F" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M0 92 C128.0 40 217.60000000000002 140 332.8 92 C448.0 48 537.6 142 640 86" stroke="#E8557F" stroke-width="1.54" stroke-linecap="round" opacity="0.7"/>
+</svg></div>
+<h2 class="serif fade">Спасибо<br>за откровенность.</h2>
+<p class="par fade">Ваши ответы помогают лучше понять отношение людей к интимной самопрезентации. Вы сделали смелую вещь — рассказали об этом своими словами.</p>
+<div class="quote fade">«Сексуальность не сводится к изображению тела. Иногда важнее то, что человек хочет выразить — и кому он доверяет это показать».</div>
+<div class="send-row fade"><button type="button" class="btn main" id="sendBtn">Отправить ответы</button><button type="button" class="btn ghost" id="copyBtn">Скопировать ответы</button><button type="button" class="btn ghost" id="dlBtn">Скачать файлом</button></div>
+<p class="errmsg" id="formErr"></p>
+<p class="send-note fade">Черновик сохраняется автоматически — можно вернуться и дописать позже.</p>
+</div></section>
+<div id="result">
+<div class="res-card">
+<h2 class="serif">Готово.</h2>
+<p class="r1">Вы прошли исследование «NAKED TRUTH» до конца.</p>
+<p class="status" id="resStatus"></p>
+<div class="res-actions">
+<button type="button" class="btn main" id="copyBtn2">Скопировать ответы</button>
+<button type="button" class="btn ghost" id="dlBtn2">Скачать файлом</button>
+<button type="button" class="btn ghost" id="resClose">Вернуться к анкете</button>
+</div>
+<p class="res-quote">«Сексуальность не сводится к изображению тела. Иногда важнее то, что человек хочет выразить — и кому он доверяет это показать».</p>
+</div>
+</div>
+<script>
+const CONFIG = { endpoint: "" }; // адрес приёмника ответов (Google Apps Script); без него — сохранение на устройстве
+let SENT_MSG = '';
+
+function bind(){
+  document.addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (chip){
+      const opts = chip.closest('.opts, #gender');
+      if (opts && opts.classList.contains('gchips')){
+        opts.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+        chip.classList.add('sel');
+      } else if (opts && opts.dataset.type === 'single'){
+        opts.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+        chip.classList.add('sel');
+      } else if (opts){
+        chip.classList.toggle('sel');
+      }
+      onAnswer();
+      return;
+    }
+    const dot = e.target.closest('.scale .dot');
+    if (dot){
+      dot.closest('.scale').querySelectorAll('.dot').forEach(d => d.classList.remove('sel'));
+      dot.classList.add('sel');
+      onAnswer();
+      return;
+    }
+  });
+  document.addEventListener('input', e => { if (e.target.matches('textarea, input')) onAnswer(); });
+  document.getElementById('sendBtn').addEventListener('click', submit);
+  document.getElementById('copyBtn').addEventListener('click', copyAnswers);
+  document.getElementById('dlBtn').addEventListener('click', downloadAnswers);
+  document.getElementById('copyBtn2').addEventListener('click', copyAnswers);
+  document.getElementById('dlBtn2').addEventListener('click', downloadAnswers);
+  document.getElementById('resClose').addEventListener('click', () => {
+    document.getElementById('result').classList.remove('show');
+    document.body.style.overflow = '';
+  });
+}
+
+function onAnswer(){ collect(); save(); updateUI(); }
+
+function collect(){
+  const data = {};
+  document.querySelectorAll('.q').forEach(q => {
+    const sel = [...q.querySelectorAll('.chip.sel')].map(c => c.textContent.trim());
+    const scale = q.querySelector('.scale .dot.sel');
+    const text = q.querySelector('textarea') ? q.querySelector('textarea').value.trim() : '';
+    const item = {};
+    if (sel.length) item.sel = sel;
+    if (scale) item.scale = parseInt(scale.dataset.v, 10);
+    if (text) item.text = text;
+    if (Object.keys(item).length) data[q.id] = item;
+  });
+  data.meta = {
+    name: (document.getElementById('fName').value || '').trim(),
+    age: (document.getElementById('fAge').value || '').trim(),
+    gender: (document.querySelector('#gender .chip.sel') || {textContent:''}).textContent.trim()
+  };
+  return data;
+}
+
+function restore(d){
+  if (!d) return;
+  document.querySelectorAll('.q').forEach(q => {
+    const v = d[q.id]; if (!v) return;
+    const chips = [...q.querySelectorAll('.opts .chip')];
+    (v.sel || []).forEach(t => { const c = chips.find(c => c.textContent.trim() === t); if (c) c.classList.add('sel'); });
+    if (v.scale != null){ const dot = q.querySelector('.scale .dot[data-v="' + v.scale + '"]'); if (dot) dot.classList.add('sel'); }
+    if (v.text && q.querySelector('textarea')) q.querySelector('textarea').value = v.text;
+  });
+  if (d.meta){
+    if (d.meta.name) document.getElementById('fName').value = d.meta.name;
+    if (d.meta.age) document.getElementById('fAge').value = d.meta.age;
+    if (d.meta.gender){ const c = [...document.querySelectorAll('#gender .chip')].find(c => c.textContent.trim() === d.meta.gender); if (c) c.classList.add('sel'); }
+  }
+}
+
+function save(){ try{ localStorage.setItem('nt_draft', JSON.stringify(collect())); }catch(e){} }
+
+function answeredCount(d){
+  let n = 0;
+  document.querySelectorAll('.q').forEach(q => { if (d[q.id]) n++; });
+  if (d.meta && d.meta.name && d.meta.age && d.meta.gender) n++;
+  return n;
+}
+const TOTAL = document.querySelectorAll('.q').length + 1;
+
+function updateUI(){
+  const d = collect();
+  const n = answeredCount(d);
+  document.getElementById('bar').style.width = (100 * n / TOTAL) + '%';
+  document.getElementById('counter').innerHTML = '<b>' + n + '</b>&thinsp;/&thinsp;' + TOTAL;
+  const q6 = d.q06;
+  const note = document.getElementById('iv-note');
+  if (note){
+    const sent = q6 && q6.sel && q6.sel.some(t => t.indexOf('Да') === 0);
+    note.textContent = sent
+      ? 'Вы отправляли нюдсы — этот раздел можно пропустить.'
+      : (q6 && q6.sel && q6.sel.length ? 'Этот блок — про вас. Ответьте, пожалуйста, на вопросы ниже.' : '');
+    document.getElementById('secIV').style.opacity = sent ? .55 : 1;
+  }
+}
+
+function fmtAnswers(d){
+  const lines = ['NAKED TRUTH — AN INTIMATE RESEARCH', ''];
+  lines.push('Имя: ' + (d.meta.name || '—'));
+  lines.push('Возраст: ' + (d.meta.age || '—'));
+  lines.push('Пол: ' + (d.meta.gender || '—'));
+  lines.push('Дата: ' + new Date().toLocaleString('ru-RU'));
+  lines.push('');
+  document.querySelectorAll('.q').forEach(q => {
+    const v = d[q.id];
+    const num = q.querySelector('.qnum').textContent.trim();
+    const qtext = q.querySelector('.qtext').textContent.trim();
+    lines.push(num + '. ' + qtext);
+    if (!v){ lines.push('   — пропущено'); lines.push(''); return; }
+    if (v.sel && v.sel.length) lines.push('   Выбрано: ' + v.sel.join('; '));
+    if (v.scale != null) lines.push('   Оценка: ' + v.scale + ' из 10');
+    if (v.text) lines.push('   Своими словами: ' + v.text);
+    lines.push('');
+  });
+  return lines.join('\n');
+}
+
+function validate(){
+  const miss = [];
+  const checks = [['fName','Имя'], ['fAge','Возраст']];
+  for (const [id,label] of checks){
+    const el = document.getElementById(id);
+    if (!el.value.trim()){ el.classList.add('err'); miss.push({el,label}); setTimeout(()=>el.classList.remove('err'), 1200); }
+  }
+  const g = document.querySelector('#gender .chip.sel');
+  if (!g) miss.push({el: document.getElementById('gender'), label: 'Пол'});
+  if (miss.length){
+    const m = document.getElementById('formErr');
+    m.style.display = 'block';
+    m.textContent = 'Пожалуйста, укажите: ' + miss.map(x => x.label.toLowerCase()).join(', ') + '.';
+    miss[0].el.scrollIntoView({behavior:'smooth', block:'center'});
+    return false;
+  }
+  document.getElementById('formErr').style.display = 'none';
+  return true;
+}
+
+async function submit(){
+  if (!validate()) return;
+  const payload = collect();
+  save();
+  let sent = false;
+  if (CONFIG.endpoint){
+    try{
+      const r = await fetch(CONFIG.endpoint, {method:'POST', mode:'cors',
+        headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
+      sent = r.ok;
+    }catch(e){ sent = false; }
+  }
+  try{ localStorage.setItem('nt_sent', JSON.stringify({at: Date.now(), sent, data: payload})); }catch(e){}
+  const st = document.getElementById('resStatus');
+  if (CONFIG.endpoint && sent){ st.textContent = 'Ответы отправлены исследователю. Спасибо!'; st.className = 'status ok'; }
+  else if (CONFIG.endpoint && !sent){ st.textContent = 'Не удалось отправить автоматически — сохраните ответы кнопками ниже и передайте организатору.'; st.className = 'status warn'; }
+  else { st.textContent = 'Ответы сохранены на этом устройстве. Отправьте их организатору кнопками ниже.'; st.className = 'status warn'; }
+  document.getElementById('result').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function copyAnswers(){
+  const txt = fmtAnswers(collect());
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>flash('copyBtn','Скопировано'), ()=>fallbackCopy(txt));
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+  ta.select(); try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta); flash('copyBtn','Скопировано');
+}
+function downloadAnswers(){
+  const blob = new Blob([fmtAnswers(collect())], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'naked_truth_answers.txt';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function flash(id, msg){
+  const b = document.getElementById(id); const old = b.textContent;
+  b.textContent = msg; setTimeout(()=>{ b.textContent = old; }, 1800);
+}
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+document.querySelectorAll('.fade').forEach(el => io.observe(el));
+
+let draft = null;
+try{ draft = JSON.parse(localStorage.getItem('nt_draft') || 'null'); }catch(e){}
+restore(draft);
+bind();
+updateUI();
+</script>
+</body>
+</html>
